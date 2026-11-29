@@ -40,7 +40,7 @@ function start {
     source "${CONFIG}" 2>/dev/null
 
     # Set defaults if not specified
-    : "${ALGO:=lz4}" "${SIZE:=256}" "${PRIORITY:=100}"
+    : "${ALGO:=lz4}" "${SIZE:=256}" "${PRIORITY:=100}" "${LEVEL:=3}"
 
     SIZE=$((SIZE * 1024 * 1024)) # convert amount from MiB to bytes
 
@@ -52,6 +52,7 @@ function start {
 
     modprobe zram || elog "inserting the zram kernel module"
     echo -n "${ALGO}" > /sys/block/zram0/comp_algorithm || elog "setting compression algo to ${ALGO}"
+    echo -n "algo=${ALGO} level=${LEVEL}" > /sys/block/zram0/algorithm_params || wlog "setting compression level to ${LEVEL}"
     echo -n "${SIZE}" > /sys/block/zram0/disksize || elog "setting zram device size to ${SIZE}"
     mkswap "${SWAP_DEV}" || elog "initialising swap device"
     swapon -p "${PRIORITY}" "${SWAP_DEV}" || elog "enabling swap device"
